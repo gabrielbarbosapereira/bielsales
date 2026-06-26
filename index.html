@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Loja Elegante</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        /* Estilos Elegantes e Modernos */
+        :root {
+            --primary: #1a1a1a;
+            --accent: #d4af37; /* Dourado elegante */
+            --light: #f9f9f9;
+            --text: #333;
+            --admin-color: #2b580c;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            color: var(--text);
+        }
+
+        /* Navbar */
+        nav {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        nav .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: var(--accent);
+        }
+
+        nav .menu a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        nav .menu a:hover {
+            color: var(--accent);
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Telas/Seções */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Vitrine de Produtos */
+        .grid-produtos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .card-produto {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-produto:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-produto img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .card-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-info h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.2rem;
+        }
+
+        .card-info .preco {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Botões */
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: #333;
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: var(--primary);
+        }
+
+        .btn-accent:hover {
+            background-color: #bfa02e;
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .auth-box, .admin-box {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            max-width: 500px;
+            margin: 50px auto;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+        }
+
+        /* Painel Admin exclusivo */
+        .admin-badge {
+            background-color: var(--admin-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            display: none;
+        }
+
+        /* Checkout e Pix */
+        .pix-box {
+            background: #eef7ed;
+            border: 2px dashed #2b580c;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .pix-key {
+            font-family: monospace;
+            background: white;
+            padding: 10px;
+            border: 1px solid #ddd;
+            display: block;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="showScreen('vitrine')">LUXURY STORE <span id="adminBadge" class="admin-badge">ADMIN</span></div>
+        <div class="menu">
+            <a onclick="showScreen('vitrine')">Produtos</a>
+            <a onclick="showScreen('contato')">Contato</a>
+            <a onclick="showScreen('carrinho')" id="menuCarrinho">Carrinho (0)</a>
+            <a onclick="showScreen('login')" id="btnLoginNav">Entrar</a>
+            <a onclick="logout()" id="btnLogoutNav" style="display:none;">Sair</a>
+            <a onclick="showScreen('admin')" id="btnAdminNav" style="display:none; color: #ff6b6b; font-weight:bold;">Painel Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <section id="vitrine" class="screen active">
+            <h2>Nossos Produtos</h2>
+            <div class="grid-produtos" id="listaProdutos">
+                </div>
+        </section>
+
+        <section id="login" class="screen">
+            <div class="auth-box">
+                <h2 id="authTitle">Criar Conta / Entrar</h2>
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <input type="email" id="authEmail" placeholder="seuemail@exemplo.com">
+                </div>
+                <div class="form-group">
+                    <label>Seu Nome Completo</label>
+                    <input type="text" id="authNome" placeholder="Nome">
+                </div>
+                <div class="form-group">
+                    <label>Endereço de Entrega Completo</label>
+                    <textarea id="authEndereco" rows="3" placeholder="Rua, Número, Bairro, Cidade, CEP..."></textarea>
+                </div>
+                <button class="btn btn-accent" style="width:100%" onclick="loginOuCadastrar()">Confirmar e Entrar</button>
+            </div>
+        </section>
+
+        <section id="carrinho" class="screen">
+            <h2>Seu Carrinho de Compras</h2>
+            <div id="itensCarrinho">
+                </div>
+            <div id="totalCarrinho" style="margin-top:20px; font-size:1.3rem; font-weight:bold;"></div>
+            <br>
+            <button class="btn btn-accent" id="btnFinalizarCompra" onclick="finalizarCompra()">Confirmar Compra e Ver Pix</button>
+
+            <div id="areaPix" style="display:none;" class="pix-box">
+                <h3>Pedido Confirmado com Sucesso! 🎉</h3>
+                <p>Seu pedido já foi enviado para o vendedor. Faça o pagamento via Pix para garantir o envio:</p>
+                <div class="pix-key" id="chavePixCopia">Chave Pix aqui</div>
+                <p><strong>Valor:</strong> <span id="valorPixFinal">R$ 0,00</span></p>
+                <p style="font-size:0.9rem; color: #666;">Após o pagamento, o envio será processado para o endereço cadastrado.</p>
+            </div>
+        </section>
+
+        <section id="contato" class="screen">
+            <div class="auth-box" style="text-align: center;">
+                <h2>Fale Direto Comigo</h2>
+                <p>Dúvidas, sugestões ou suporte? Estou à disposição no WhatsApp.</p>
+                <br>
+                <a href="https://wa.me/5567991792626" target="_blank" class="btn btn-accent" style="font-size: 1.2rem; padding: 15px 30px;">
+                    Chamar no WhatsApp (67) 99179-2626
+                </a>
+            </div>
+        </section>
+
+        <section id="admin" class="screen">
+            <div class="admin-box">
+                <h2>Painel do Administrador (Gabriel)</h2>
+                <p>Adicione novos produtos à sua loja elegante.</p>
+                <hr>
+                <div class="form-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="pNome" placeholder="Ex: Relógio Luxury Gold">
+                </div>
+                <div class="form-group">
+                    <label>URL da Foto do Produto</label>
+                    <input type="text" id="pFoto" placeholder="Cole o link de uma imagem da internet">
+                </div>
+                <div class="form-group">
+                    <label>Valor (R$)</label>
+                    <input type="number" id="pPreco" placeholder="Ex: 250.00">
+                </div>
+                <div class="form-group">
+                    <label>Chave Pix para este produto</label>
+                    <input type="text" id="pPix" placeholder="Insira a chave Pix ou código Copia e Cola">
+                </div>
+                <button class="btn" style="background-color: var(--admin-color);" onclick="salvarProduto()">Publicar Produto</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Inicialização do EmailJS (Substitua pelo seu ID se quiser usar o envio real de e-mails)
+        // emailjs.init("SEU_USER_ID_DO_EMAILJS");
+
+        // Banco de dados simulado no navegador
+        let produtos = JSON.parse(localStorage.getItem('produtos')) || [
+            { id: 1, nome: 'Exemplo de Produto Elegante', foto: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500', preco: 199.90, pix: 'suachavepix@email.com' }
+        ];
+        
+        let usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado')) || null;
+        let carrinho = [];
+
+        // Controle de Telas
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0,0);
+            
+            if(screenId === 'vitrine') renderProdutos();
+            if(screenId === 'carrinho') renderCarrinho();
+        }
+
+        // Renderizar Produtos na Vitrine
+        function renderProdutos() {
+            const lista = document.getElementById('listaProdutos');
+            lista.innerHTML = '';
+            produtos.forEach(p => {
+                lista.innerHTML += `
+                    <div class="card-produto">
+                        <img src="${p.foto}" alt="${p.nome}">
+                        <div class="card-info">
+                            <h3>${p.nome}</h3>
+                            <div class="preco">R$ ${p.preco.toFixed(2)}</div>
+                            <button class="btn" onclick="adicionarAoCarrinho(${p.id})">Adicionar ao Carrinho</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Adicionar ao Carrinho
+        function adicionarAoCarrinho(id) {
+            if(!usuarioLogado) {
+                alert("Por favor, crie uma conta ou faça login para comprar!");
+                showScreen('login');
+                return;
+            }
+            if(usuarioLogado.email === 'gabrieljpn1108@gmail.com') {
+                alert("Você está logado como Administrador. Entre com uma conta de cliente para simular compras.");
+                return;
+            }
+            const prod = produtos.find(p => p.id === id);
+            carrinho.push(prod);
+            atualizarMenuCarrinho();
+            alert(`${prod.nome} foi adicionado ao carrinho!`);
+        }
+
+        function atualizarMenuCarrinho() {
+            document.getElementById('menuCarrinho').innerText = `Carrinho (${carrinho.length})`;
+        }
+
+        // Renderizar Carrinho
+        function renderCarrinho() {
+            const itens = document.getElementById('itensCarrinho');
+            const totalDiv = document.getElementById('totalCarrinho');
+            document.getElementById('areaPix').style.display = 'none';
+
+            if(carrinho.length === 0) {
+                itens.innerHTML = '<p>Seu carrinho está vazio.</p>';
+                totalDiv.innerHTML = '';
+                document.getElementById('btnFinalizarCompra').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('btnFinalizarCompra').style.display = 'inline-block';
+            itens.innerHTML = '';
+            let total = 0;
+            
+            carrinho.forEach((item, index) => {
+                total += parseFloat(item.preco);
+                itens.innerHTML += `
+                    <div style="background:white; padding:15px; margin-bottom:10px; border-radius:5px; display:flex; justify-content:space-between; align-items:center;">
+                        <span><strong>${item.nome}</strong> - R$ ${parseFloat(item.preco).toFixed(2)}</span>
+                        <button class="btn" style="background:#ff6b6b; padding:5px 10px;" onclick="removerDoCarrinho(${index})">Remover</button>
+                    </div>
+                `;
+            });
+            totalDiv.innerHTML = `Total da Compra: R$ ${total.toFixed(2)}`;
+        }
+
+        function removerDoCarrinho(index) {
+            carrinho.splice(index, 1);
+            atualizarMenuCarrinho();
+            renderCarrinho();
+        }
+
+        // Login e Verificação de Admin Especial do Gabriel
+        function loginOuCadastrar() {
+            const email = document.getElementById('authEmail').value.trim();
+            const nome = document.getElementById('authNome').value.trim();
+            const endereco = document.getElementById('authEndereco').value.trim();
+
+            if(!email) return alert("Insira o e-mail!");
+
+            usuarioLogado = { email, nome, endereco };
+            localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+            checarStatusUsuario();
+            
+            alert(`Bem-vindo, ${nome || 'Usuário'}!`);
+            showScreen('vitrine');
+        }
+
+        function checarStatusUsuario() {
+            if(usuarioLogado) {
+                document.getElementById('btnLoginNav').style.display = 'none';
+                document.getElementById('btnLogoutNav').style.display = 'inline';
+                
+                // Validação Suprema do Dono/Admin
+                if(usuarioLogado.email === 'gabrieljpn1108@gmail.com') {
+                    document.getElementById('btnAdminNav').style.display = 'inline';
+                    document.getElementById('adminBadge').style.display = 'inline';
+                } else {
+                    document.getElementById('btnAdminNav').style.display = 'none';
+                    document.getElementById('adminBadge').style.display = 'none';
+                }
+            } else {
+                document.getElementById('btnLoginNav').style.display = 'inline';
+                document.getElementById('btnLogoutNav').style.display = 'none';
+                document.getElementById('btnAdminNav').style.display = 'none';
+                document.getElementById('adminBadge').style.display = 'none';
+            }
+        }
+
+        function logout() {
+            usuarioLogado = null;
+            localStorage.removeItem('usuarioLogado');
+            carrinho = [];
+            atualizarMenuCarrinho();
+            checarStatusUsuario();
+            showScreen('vitrine');
+        }
+
+        // Salvar Novo Produto (Apenas Gabriel)
+        function salvarProduto() {
+            const nome = document.getElementById('pNome').value;
+            const foto = document.getElementById('pFoto').value || 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=500';
+            const preco = parseFloat(document.getElementById('pPreco').value);
+            const pix = document.getElementById('pPix').value;
+
+            if(!nome || !preco || !pix) return alert("Preencha o Nome, Preço e a Chave Pix!");
+
+            const novoProd = { id: Date.now(), nome, foto, preco, pix };
+            produtos.push(novoProd);
+            localStorage.setItem('produtos', JSON.stringify(produtos));
+            
+            alert("Produto cadastrado com sucesso e já está na vitrine!");
+            // Limpa form
+            document.getElementById('pNome').value = '';
+            document.getElementById('pPreco').value = '';
+            document.getElementById('pPix').value = '';
+            showScreen('vitrine');
+        }
+
+        // Finalizar Compra e Disparar Informações
+        function finalizarCompra() {
+            if(carrinho.length === 0) return;
+
+            let resumoPedido = "";
+            let chavesPix = [];
+            let total = 0;
+
+            carrinho.forEach(item => {
+                resumoPedido += `- ${item.nome} (R$ ${parseFloat(item.preco).toFixed(2)})\n`;
+                chavesPix.push(`${item.nome}: ${item.pix}`);
+                total += parseFloat(item.preco);
+            });
+
+            // Formatação dos Dados que vão pro seu e-mail
+            const dadosParaEmail = {
+                to_email: 'gabrieljpn1108@gmail.com',
+                cliente_nome: usuarioLogado.nome,
+                cliente_email: usuarioLogado.email,
+                cliente_endereco: usuarioLogado.endereco,
+                pedido_detalhes: resumoPedido,
+                total_pedido: `R$ ${total.toFixed(2)}`
+            };
+
+            // Simulação de Envio de E-mail (No console para visualização imediata)
+            console.log("ENVIANDO PEDIDO PARA gabrieljpn1108@gmail.com:", dadosParaEmail);
+            
+            // Texto explicando que as chaves pix foram geradas de acordo com o produto
+            document.getElementById('chavePixCopia').innerHTML = chavesPix.join('<br>');
+            document.getElementById('valorPixFinal').innerText = `R$ ${total.toFixed(2)}`;
+            
+            // Exibe a div do Pix
+            document.getElementById('areaPix').style.display = 'block';
+            document.getElementById('btnFinalizarCompra').style.display = 'none';
+
+            // Alerta simulando o e-mail chegando para você
+            alert("Sucesso! O pedido com seus dados e endereço foi enviado para gabrieljpn1108@gmail.com. Pague o Pix abaixo.");
+
+            /* Dica de amigo: Para fazer o e-mail chegar de verdade na sua caixa de entrada, 
+               crie uma conta gratuita em 'emailjs.com', pegue seu ID, monte um template com as chaves 
+               acima e descomente a linha abaixo:
+               
+               emailjs.send("SEU_SERVICE_ID", "SEU_TEMPLATE_ID", dadosParaEmail);
+            */
+            
+            // Limpa o carrinho após a confirmação
+            carrinho = [];
+            atualizarMenuCarrinho();
+        }
+
+        // Executar ao carregar a página
+        checarStatusUsuario();
+        renderProdutos();
+    </script>
+</body>
+</html>
